@@ -1,0 +1,39 @@
+#!name = B站 PCDN/MCDN 精准拦截
+#!desc = 拦截 B 站裸 IP MCDN (/v1/resource/)、302 跳转 PCDN (nexusedgeio/yirujs/szbdyd/mcdn/kodo/ppio) 及劣质融合节点，全部采用 REJECT-NO-DROP 秒拒回退官方 UPOS CDN，杜绝 REJECT-DROP 30 秒黑洞；零脚本、免 MitM、不碰 HTTPDNS。
+#!author = qq2292228620-svg
+#!homepage = https://github.com/qq2292228620-svg/loon-bilibili-optimize
+#!date = 2026-12-26 20:10:00
+#!system = iOS,iPadOS,macOS,tvOS
+
+[General]
+force-http-engine-hosts = *:8000, *:4480, *:8082, *:9102
+
+[Host]
+*.bilivideo.com = server:system
+
+[Rule]
+# 1. 拦截裸 IP 直连 MCDN/PCDN（覆盖 :8000/:4480 等端口 /v1/resource/ 与非 80 PCDN 端口 /upgcxcode/，放过正常 :80 官方 CDN）
+URL-REGEX,"^http:\/\/(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\/v\d\/resource\/",REJECT-NO-DROP
+URL-REGEX,"^http:\/\/(?:\d{1,3}\.){3}\d{1,3}:(?:4480|8000|8082|9102)\/upgcxcode\/",REJECT-NO-DROP
+
+# 2. 拦截全量域名型 MCDN / PCDN 与 302 跳转源（基于 SukkaW 分类与实测抓包补全）
+DOMAIN-SUFFIX,mcdn.bilivideo.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,mcdn.bilivideo.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,mcdn.bilivideo.net,REJECT-NO-DROP
+DOMAIN-SUFFIX,nexusedgeio.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,yirujs.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,szbdyd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,ahdohpiechei.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,mountaintoys.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,bvmlt.top,REJECT-NO-DROP
+DOMAIN-SUFFIX,p2p.bilivideo.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,skynet.bilivideo.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,solseed.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,xycdn.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,onethingpcs.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,kuiniuca.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,uhabo.com,REJECT-NO-DROP
+DOMAIN-WILDCARD,*pcdn*.biliapi.net,REJECT-NO-DROP
+DOMAIN-WILDCARD,upos-*-302*.bilivideo.com,REJECT-NO-DROP
+DOMAIN,upos-sz-mirror14b.bilivideo.com,REJECT-NO-DROP
+DOMAIN,upos-sz-originalic-ppio.bilivideo.com,REJECT-NO-DROP
